@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Borealis Linux Lab — Alexandre Kiefer</title>
+<meta name="description" content="Lab Linux en cours : administration Debian, droits, durcissement SSH, UFW, journaux et automatisation Bash.">
+<link rel="canonical" href="https://kieferalexandre1-creator.github.io/projet-borealis.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://kieferalexandre1-creator.github.io/projet-borealis.html">
+<meta property="og:title" content="Borealis Linux Lab — Alexandre Kiefer">
+<meta property="og:description" content="Lab Linux en cours : administration Debian, droits, durcissement SSH, UFW, journaux et automatisation Bash.">
+<meta property="og:image" content="https://kieferalexandre1-creator.github.io/og-image.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#05080f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305080f'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' font-family='monospace' font-size='26' font-weight='700' fill='%2322d3ee'%3E%3E_%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Pages projets — même univers que l'accueil */
+:root{
+  --bg:#05080f; --bg-2:#0a1020; --card:rgba(12,19,34,.72); --card-solid:#0c1322;
+  --line:#18233b; --line-2:#233254;
+  --ink:#e7eefa; --ink-2:#9aa8c0; --ink-3:#5f6e88;
+  --cyan:#22d3ee; --green:#3dff9a; --violet:#8b5cf6; --red:#ff4d6d; --amber:#ffb020;
+  --accent:#22d3ee;
+  --glow-c:0 0 0 1px rgba(34,211,238,.35),0 0 24px -4px rgba(34,211,238,.45);
+  --sans:"Space Grotesk",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--cyan);color:#02131a}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono)}
+.skip{position:absolute;left:-999px;top:8px;background:var(--cyan);color:#02131a;padding:8px 14px;border-radius:8px;z-index:200}
+.skip:focus{left:12px}
+.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(34,211,238,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.045) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 80% 60% at 50% 10%,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 10%,#000 30%,transparent 80%)}
+.aura{position:fixed;z-index:0;pointer-events:none;border-radius:50%;filter:blur(80px);max-width:70vw}
+.aura.a1{width:520px;height:520px;background:#0e7490;top:-200px;right:-140px;opacity:.32}
+.aura.a2{width:460px;height:460px;background:#4c1d95;bottom:-220px;left:-160px;opacity:.26}
+header,main,footer{position:relative;z-index:1}
+.progress{position:fixed;top:0;left:0;height:2px;width:0;z-index:60;background:linear-gradient(90deg,var(--cyan),var(--green),var(--violet));box-shadow:0 0 10px var(--cyan)}
+
+/* en-tête */
+header{position:sticky;top:0;z-index:50;background:rgba(5,8,15,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+.logo{font-family:var(--mono);font-weight:700;font-size:1rem;display:flex;gap:8px}
+.logo .p{color:var(--cyan)}
+.actions{display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:10px;font-weight:600;font-size:.88rem;border:1px solid var(--line-2);background:rgba(12,19,34,.6);color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.btn:hover{border-color:var(--cyan);box-shadow:var(--glow-c);transform:translateY(-1px)}
+.btn.primary{background:var(--cyan);color:#02131a;border-color:var(--cyan)}
+@media (max-width:560px){.actions .btn.primary{display:none}.wrap{padding:0 16px}body{font-size:16px}}
+
+/* hero projet */
+.p-hero{padding:56px 0 34px}
+.p-kicker{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.78rem;color:var(--ink-3)}
+.p-kicker span:first-child{color:var(--cyan)}
+.p-kicker span:first-child::before{content:"// "}
+.badge{font-family:var(--mono);font-size:.7rem;padding:3px 10px;border-radius:999px;border:1px solid rgba(34,211,238,.5);color:var(--cyan)}
+.badge.wip{border-color:rgba(139,92,246,.6);color:#b9a2ff}
+h1{font-size:clamp(2.1rem,5.4vw,3.8rem);line-height:1.02;letter-spacing:-.035em;font-weight:700;margin:16px 0 18px;background:linear-gradient(92deg,var(--ink) 40%,var(--cyan) 75%,var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+.p-lead{color:var(--ink-2);font-size:1.12rem;max-width:62ch}
+.p-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:28px}
+.p-meta div{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px}
+.p-meta dt{font-size:.68rem;color:var(--ink-3);text-transform:uppercase;letter-spacing:.08em}
+.p-meta dd{font-weight:600;margin-top:2px;font-size:.95rem}
+.p-meta a{color:var(--cyan)}
+@media (max-width:760px){.p-meta{grid-template-columns:1fr 1fr}}
+
+/* schéma */
+.diagram{position:relative;border:1px solid var(--line-2);border-radius:22px;padding:30px 24px 22px;margin:10px 0 20px;
+  background:radial-gradient(60% 70% at 50% 0%,rgba(34,211,238,.16),transparent 70%),#060b16;overflow:hidden}
+.diagram .cap{display:block;font-family:var(--mono);font-size:.72rem;color:var(--ink-3);margin-bottom:18px}
+.diagram .cap::before{content:"$ ";color:var(--cyan)}
+.tier{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.node{border:1px solid #26375c;background:#0b1424;border-radius:10px;padding:9px 14px;text-align:center;min-width:130px}
+.node b{display:block;font-family:var(--mono);font-size:.8rem;font-weight:500;color:var(--ink)}
+.node small{display:block;font-size:.72rem;color:var(--ink-3)}
+.node.key{border-color:var(--cyan);background:rgba(34,211,238,.1);box-shadow:0 0 24px -8px var(--cyan)}
+.node.off{border-style:dashed;opacity:.6}
+.wire{position:relative;width:2px;height:26px;margin:6px auto;background:#2c3f66;overflow:hidden}
+.wire::after{content:"";position:absolute;left:0;top:-30%;width:100%;height:30%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);animation:pk 1.6s linear infinite}
+@keyframes pk{to{top:110%}}
+.zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.zone{border:1px dashed var(--line-2);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.zone>span{font-family:var(--mono);font-size:.7rem;color:var(--green);letter-spacing:.06em}
+.zone.blocked{border-color:rgba(255,77,109,.5)}.zone.blocked>span{color:var(--red)}
+.legend{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:16px;font-family:var(--mono);font-size:.7rem;color:var(--ink-3)}
+
+/* sections */
+.p-sec{display:grid;grid-template-columns:210px 1fr;gap:32px;padding:44px 0;border-top:1px solid var(--line)}
+.p-sec .num{display:block;color:var(--cyan);font-size:.78rem;margin-bottom:6px}
+.p-sec .num::before{content:"// "}
+.p-sec h2{font-size:1.5rem;letter-spacing:-.02em;line-height:1.15}
+.p-body{display:flex;flex-direction:column;gap:14px;color:var(--ink-2)}
+.p-body strong{color:var(--ink)}
+code{font-family:var(--mono);font-size:.84em;color:var(--green);background:rgba(61,255,154,.07);padding:1px 6px;border-radius:5px}
+@media (max-width:760px){.p-sec{grid-template-columns:1fr;gap:14px;padding:34px 0}}
+.steps{list-style:none;counter-reset:s;display:grid;gap:10px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:40px 1fr;gap:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px 16px}
+.steps li::before{content:counter(s,decimal-leading-zero);font-family:var(--mono);font-size:.8rem;color:var(--cyan);border:1px solid var(--line-2);border-radius:8px;height:30px;display:grid;place-items:center}
+.steps b{display:block;color:var(--ink)}
+.steps span{display:block;font-size:.95rem}
+.checks{list-style:none;display:grid;gap:8px}
+.checks li{position:relative;padding-left:26px}
+.checks li::before{content:"✔";position:absolute;left:2px;color:var(--green);font-size:.85rem;top:1px}
+.code{font-family:var(--mono);font-size:.82rem;line-height:1.75;white-space:pre;overflow-x:auto;background:rgba(3,6,12,.92);border:1px solid #1f2b47;border-radius:14px;padding:16px 18px;color:#c9d4e6}
+.code .p{color:var(--cyan)}.code .d{color:#5f6e88}.code .ok{color:var(--green)}.code .warn{color:var(--red)}.code .wait{color:var(--amber)}
+.ok{color:var(--green)}.warn{color:var(--red)}.wait{color:var(--amber)}
+.p-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.p-stats div{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px}
+.p-stats b{display:block;font-size:1.8rem;color:var(--ink);letter-spacing:-.03em;line-height:1.1}
+.p-stats span{font-size:.86rem}
+.tags{display:flex;flex-wrap:wrap;gap:6px;list-style:none}
+.tags li{font-family:var(--mono);font-size:.72rem;padding:4px 9px;border-radius:6px;background:rgba(34,211,238,.06);border:1px solid var(--line);color:var(--ink-2)}
+
+/* projet suivant */
+.next{display:block;margin:30px 0 20px;border:1px solid var(--line-2);border-radius:22px;padding:28px 30px;background:radial-gradient(60% 120% at 100% 0%,rgba(34,211,238,.14),transparent 60%),var(--card-solid);transition:border-color .2s,transform .2s,box-shadow .2s}
+.next:hover{border-color:var(--cyan);transform:translateY(-3px);box-shadow:0 30px 60px -30px rgba(34,211,238,.4)}
+.next .mono{font-size:.76rem;color:var(--ink-3)}
+.next h2{font-size:clamp(1.5rem,3.4vw,2.2rem);letter-spacing:-.03em;margin-top:4px}
+.next .arrow{color:var(--cyan);display:inline-block;transition:transform .2s}
+.next:hover .arrow{transform:translateX(6px)}
+.cta-band{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin:10px 0 40px;border:1px dashed rgba(61,255,154,.45);border-radius:18px;padding:18px 22px;background:rgba(61,255,154,.04)}
+.cta-band p{color:var(--ink-2)}
+.cta-band b{color:var(--ink)}
+
+footer{padding:34px 0 44px;color:var(--ink-3);font-family:var(--mono);font-size:.76rem;border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+footer nav{display:flex;gap:18px}
+footer a:hover{color:var(--cyan)}
+
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}*,*::before,*::after{animation:none!important}}
+.p-sec>*,.p-body,.diagram,.zones>*{min-width:0}
+html,body{max-width:100%}
+@media (max-width:560px){.node{min-width:0;flex:1 1 40%}.code{font-size:.74rem;padding:12px}.diagram{padding:22px 12px 16px}}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<div class="grid-bg" aria-hidden="true"></div><div class="aura a1" aria-hidden="true"></div><div class="aura a2" aria-hidden="true"></div>
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="index.html"><span class="p">&gt;_</span>akiefer</a>
+    <div class="actions">
+      <a class="btn" href="index.html#projets">← Projets</a>
+      <a class="btn primary" href="CV-Alexandre-Kiefer.pdf" target="_blank" rel="noopener">Mon CV ↓</a>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+    <section class="p-hero" style="padding-bottom:40px">
+      <div class="p-kicker mono reveal"><span>03 — Lab Linux</span><span>·</span><span>2026</span><span class="badge wip">En cours</span></div>
+      <h1 class="reveal">Borealis Linux Lab</h1>
+      <p class="p-lead reveal">La suite d'Aegis, centrée sur Linux : administration Debian, gestion fine des droits, durcissement SSH, pare-feu, journaux et automatisation Bash, Prochaine étape, déjà codée : administration centralisée avec Ansible, un service Docker durci et des tests de sécurité automatisés. Chaque étape est documentée avec ses commandes, ses problèmes et leurs solutions.</p>
+      <dl class="p-meta reveal">
+        <div><dt class="mono">Type</dt><dd>Lab personnel</dd></div>
+        <div><dt class="mono">Système</dt><dd>Debian 13 · 1 serveur (3 prévus)</dd></div>
+        <div><dt class="mono">Avancement</dt><dd>6 / 10 chapitres réalisés</dd></div>
+        <div><dt class="mono">Code &amp; doc</dt><dd><a href="https://github.com/kieferalexandre1-creator/Borealis-Linux-Lab" target="_blank" rel="noopener" >GitHub ↗</a></dd></div>
+      </dl>
+    </section>
+
+    <div class="diagram reveal" role="img" aria-label="Schéma : le poste Windows administre SRV01 en SSH par clé ; BOREALIS-CTL (Ansible) et BOREALIS-SRV02 (Docker) sont prévus mais pas encore déployés.">
+      <span class="cap">Architecture · 192.168.56.0/24</span>
+      <div class="tier"><div class="node"><b>Poste admin Windows</b><small>clé SSH ED25519</small></div></div>
+      <div class="wire"></div>
+      <div class="tier"><div class="node key"><b>SSH par clé ED25519</b><small>mot de passe désactivé · root interdit</small></div></div>
+      <div class="wire"></div>
+      <div class="zones">
+        <div class="zone"><span>EN PLACE</span><div class="node"><b>BOREALIS-SRV01 · .30</b><small>droits · SSH durci · UFW · journaux · cron</small></div></div>
+        <div class="zone blocked"><span>PRÉVU · CODE PRÊT</span>
+          <div class="tier">
+            <div class="node off"><b>BOREALIS-CTL · .32</b><small>Ansible (chapitre 7)</small></div>
+            <div class="node off"><b>BOREALIS-SRV02 · .31</b><small>Docker (chapitre 8)</small></div>
+          </div>
+        </div>
+      </div>
+      <div class="legend"><span>En place sur SRV01 : SSH par clé · root interdit · UFW en refus par défaut</span><span>Serveurs prévus : pas encore déployés</span></div>
+    </div>
+
+    <section class="p-sec reveal">
+      <div><span class="mono num">01</span><h2>Déjà réalisé</h2></div>
+      <div class="p-body">
+        <ol class="steps">
+          <li><div><b>Mise en place du serveur</b><span>Nom d'hôte avec <code>hostnamectl</code>, adressage statique, mises à jour et vérification des versions.</span></div></li>
+          <li><div><b>Utilisateurs, groupes et droits</b><span>Groupes <code>borealis-admin</code>, <code>borealis-dev</code>, <code>borealis-web</code>, arborescence <code>/srv/borealis</code> avec SetGID. Tests : chaque utilisateur est bien refusé hors de son périmètre.</span></div></li>
+          <li><div><b>Durcissement SSH</b><span>Connexion root interdite, 3 tentatives maximum, clé ED25519 générée côté client puis authentification par mot de passe désactivée. Configuration validée avec <code>sshd -t</code> et <code>sshd -T</code>.</span></div></li>
+          <li><div><b>Pare-feu</b><span>UFW en refus par défaut sur les connexions entrantes, SSH seul autorisé.</span></div></li>
+          <li><div><b>Journaux</b><span>Lecture des logs SSH avec journald, suivi en direct, stockage persistant plafonné à 200 Mo.</span></div></li>
+          <li><div><b>Automatisation Bash</b><span>Script <code>monitoring.sh</code> : charge, RAM, disque et état de SSH, écrit dans un journal et lancé par cron toutes les 6 heures.</span></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="p-sec reveal">
+      <div><span class="mono num">02</span><h2>Config SSH</h2></div>
+      <div class="p-body">
+        <p>Les réglages clés de <code>/etc/ssh/sshd_config</code>, vérifiés avant chaque redémarrage du service :</p>
+        <div class="code"><span class="d"># /etc/ssh/sshd_config</span>
+PermitRootLogin        <span class="ok">no</span>
+MaxAuthTries           <span class="ok">3</span>
+PubkeyAuthentication   <span class="ok">yes</span>
+PasswordAuthentication <span class="ok">no</span>
+
+<span class="p">$</span> sudo sshd -t        <span class="d"># syntaxe valide → aucun message</span>
+<span class="p">$</span> sudo ufw default deny incoming
+<span class="p">$</span> sudo ufw allow ssh</div>
+      </div>
+    </section>
+
+    <section class="p-sec reveal">
+      <div><span class="mono num">03</span><h2>Prochaine étape : automatisation et validation</h2></div>
+      <div class="p-body">
+        <p>Le code est écrit, vérifié (<code>ansible-lint</code> profil production, <code>shellcheck</code>) et publié sur GitHub. <strong>Il n'est pas encore déployé sur le lab</strong> : BOREALIS-CTL et BOREALIS-SRV02 restent à créer.</p>
+        <ol class="steps">
+          <li><div><b>Ansible depuis BOREALIS-CTL</b><span>Socle commun, comptes et droits du chapitre 2 en code, SSH durci validé par <code>sshd -t</code> avant installation, SSH limité au réseau d'administration, fail2ban, contrôles de conformité automatisés.</span></div></li>
+          <li><div><b>Docker durci sur BOREALIS-SRV02</b><span>nginx non root, système de fichiers en lecture seule, <code>cap_drop: ALL</code>, <code>no-new-privileges</code>, mémoire limitée, port publié sur l'IP du lab uniquement (Docker peut contourner UFW).</span></div></li>
+          <li><div><b>Tests et audit</b><span>Script de tests depuis CTL : mot de passe et root refusés, ports attendus seuls ouverts, conteneur conforme. Audit Lynis avec indice de durcissement.</span></div></li>
+          <li><div><b>Procédures d'exploitation</b><span>Ajout d'utilisateur, perte d'accès SSH, mises à jour, ajout de serveur, service conteneurisé.</span></div></li>
+        </ol>
+        <div class="code"><span class="d"># depuis borealis-ctl</span>
+<span class="p">$</span> ansible-playbook playbooks/01-baseline.yml   <span class="d"># socle + droits</span>
+<span class="p">$</span> ansible-playbook playbooks/02-ssh-ufw.yml    <span class="d"># SSH, UFW, fail2ban</span>
+<span class="p">$</span> ansible-playbook playbooks/04-docker.yml     <span class="d"># conteneur durci</span>
+<span class="p">$</span> ./tests/run-tests.sh                         <span class="d"># tests positifs et négatifs</span></div>
+      </div>
+    </section>
+
+    <section class="p-sec reveal">
+      <div><span class="mono num">04</span><h2>Feuille de route</h2></div>
+      <div class="p-body">
+        <ul class="checks">
+          <li>Conception et architecture</li>
+          <li>Administration : utilisateurs, droits, services</li>
+          <li>Accès distant et durcissement SSH</li>
+          <li>Journaux et scripts Bash</li>
+          <li class="wait">Ansible depuis BOREALIS-CTL · code prêt, serveur à créer</li>
+          <li class="wait">Docker durci sur BOREALIS-SRV02 · code prêt, serveur à créer</li>
+          <li class="wait">Tests de sécurité et audit Lynis · scripts prêts</li>
+          <li class="wait">Procédures rédigées · bilan avec les résultats mesurés à venir</li>
+        </ul>
+        <ul class="tags" style="margin-top:24px"><li>Debian</li><li>Bash</li><li>OpenSSH</li><li>UFW</li><li>systemd</li><li>journald</li><li>cron</li><li>Ansible</li><li>Docker</li><li>fail2ban</li><li>Lynis</li></ul>
+      </div>
+    </section>
+
+    <div class="cta-band reveal"><p><b>Ce projet vous parle ?</b> Je suis disponible immédiatement pour un CDI ou un CDD.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary" href="index.html#contact">Me contacter</a><a class="btn" href="CV-Alexandre-Kiefer.pdf" target="_blank" rel="noopener">Mon CV ↓</a></div></div>
+
+    <a class="next reveal" href="projet-cesam.html">
+      <span class="mono">Retour au début · 01</span>
+      <h2>Modernisation CESAM SEED <span class="arrow">→</span></h2>
+    </a>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <span>© <span class="year">2026</span> Alexandre Kiefer · <a href="index.html#contact">contact</a></span>
+    <nav><a href="https://www.linkedin.com/in/alexandre-kiefer-847334282/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://github.com/kieferalexandre1-creator" target="_blank" rel="noopener">GitHub ↗</a><a href="index.html#projets">← Projets</a></nav>
+  </div>
+</footer>
+<script>
+document.querySelectorAll('.year').forEach(function(e){e.textContent=new Date().getFullYear();});
+try{sessionStorage.setItem('akpf-intro','1');}catch(e){}
+var pr=document.getElementById('progress');
+function sc(){var h=document.documentElement.scrollHeight-innerHeight;pr.style.width=(h>0?scrollY/h*100:0)+'%';}
+addEventListener('scroll',sc,{passive:true});sc();
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.08});
+document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});}else document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in');});
+</script>
+</body>
+</html>

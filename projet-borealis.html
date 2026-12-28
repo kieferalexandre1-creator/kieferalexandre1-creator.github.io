@@ -164,30 +164,26 @@ html,body{max-width:100%}
     <section class="p-hero" style="padding-bottom:40px">
       <div class="p-kicker mono reveal"><span>03 — Lab Linux</span><span>·</span><span>2026</span><span class="badge wip">En cours</span></div>
       <h1 class="reveal">Borealis Linux Lab</h1>
-      <p class="p-lead reveal">La suite d'Aegis, centrée sur Linux : administration Debian, gestion fine des droits, durcissement SSH, pare-feu, journaux et automatisation Bash. Ansible et Docker viendront ensuite. Chaque étape est documentée avec ses commandes, ses problèmes et leurs solutions.</p>
+      <p class="p-lead reveal">La suite d'Aegis, centrée sur Linux : administration Debian, gestion fine des droits, durcissement SSH, pare-feu, journaux et automatisation Bash, puis administration centralisée avec Ansible, un service Docker durci et des tests de sécurité automatisés. Chaque étape est documentée avec ses commandes, ses problèmes et leurs solutions.</p>
       <dl class="p-meta reveal">
         <div><dt class="mono">Type</dt><dd>Lab personnel</dd></div>
-        <div><dt class="mono">Système</dt><dd>Debian</dd></div>
-        <div><dt class="mono">Avancement</dt><dd>6 chapitres documentés</dd></div>
+        <div><dt class="mono">Système</dt><dd>Debian 13 · 3 serveurs</dd></div>
+        <div><dt class="mono">Avancement</dt><dd>6 / 10 chapitres réalisés</dd></div>
         <div><dt class="mono">Code &amp; doc</dt><dd><a href="https://github.com/kieferalexandre1-creator/Borealis-Linux-Lab" target="_blank" rel="noopener" >GitHub ↗</a></dd></div>
       </dl>
     </section>
 
-    <div class="diagram reveal" role="img" aria-label="Schéma : un poste client Windows se connecte en SSH par clé au serveur SRV-BOREALIS-01 ; deux autres serveurs, services et contrôle Ansible, sont prévus.">
+    <div class="diagram reveal" role="img" aria-label="Schéma : le poste Windows administre en SSH par clé ; le serveur de contrôle Ansible pilote SRV01, en place, et SRV02, qui héberge un conteneur web durci.">
       <span class="cap">Architecture · 192.168.56.0/24</span>
-      <div class="tier"><div class="node"><b>Client Windows</b><small>clé SSH ED25519</small></div></div>
+      <div class="tier"><div class="node"><b>Poste admin Windows</b><small>clé SSH ED25519</small></div></div>
       <div class="wire"></div>
-      <div class="tier"><div class="node key"><b>SSH par clé</b><small>mot de passe désactivé</small></div></div>
+      <div class="tier"><div class="node key"><b>BOREALIS-CTL · .32</b><small>Ansible · 6 playbooks</small></div></div>
       <div class="wire"></div>
       <div class="zones">
-        <div class="zone"><span>EN PLACE</span><div class="node"><b>SRV-BOREALIS-01</b><small>admin · durcissement · UFW</small></div></div>
-        <div class="zone blocked"><span>PRÉVU</span>
-          <div class="tier">
-            <div class="node off"><b>SRV-BOREALIS-02</b><small>services · Docker</small></div>
-            <div class="node off"><b>SRV-BOREALIS-CTL</b><small>Ansible · SSH</small></div>
-          </div>
-        </div>
+        <div class="zone"><span>EN PLACE</span><div class="node"><b>BOREALIS-SRV01 · .30</b><small>droits · SSH durci · UFW · journaux · cron</small></div></div>
+        <div class="zone"><span>EN DÉPLOIEMENT</span><div class="node off"><b>BOREALIS-SRV02 · .31</b><small>Docker · nginx non root · lecture seule</small></div></div>
       </div>
+      <div class="legend"><span>SSH par clé uniquement · root interdit · refus par défaut</span><span>fail2ban · Lynis</span></div>
     </div>
 
     <section class="p-sec reveal">
@@ -221,18 +217,37 @@ PasswordAuthentication <span class="ok">no</span>
     </section>
 
     <section class="p-sec reveal">
-      <div><span class="mono num">03</span><h2>Feuille de route</h2></div>
+      <div><span class="mono num">03</span><h2>En cours : automatisation et validation</h2></div>
+      <div class="p-body">
+        <p>Le code est écrit, vérifié (<code>ansible-lint</code> profil production, <code>shellcheck</code>) et publié sur GitHub ; le déploiement sur le lab est en cours.</p>
+        <ol class="steps">
+          <li><div><b>Ansible depuis BOREALIS-CTL</b><span>Socle commun, comptes et droits du chapitre 2 en code, SSH durci validé par <code>sshd -t</code> avant installation, SSH limité au réseau d'administration, fail2ban, contrôles de conformité automatisés.</span></div></li>
+          <li><div><b>Docker durci sur BOREALIS-SRV02</b><span>nginx non root, système de fichiers en lecture seule, <code>cap_drop: ALL</code>, <code>no-new-privileges</code>, mémoire limitée, port publié sur l'IP du lab uniquement (Docker peut contourner UFW).</span></div></li>
+          <li><div><b>Tests et audit</b><span>Script de tests depuis CTL : mot de passe et root refusés, ports attendus seuls ouverts, conteneur conforme. Audit Lynis avec indice de durcissement.</span></div></li>
+          <li><div><b>Procédures d'exploitation</b><span>Ajout d'utilisateur, perte d'accès SSH, mises à jour, ajout de serveur, service conteneurisé.</span></div></li>
+        </ol>
+        <div class="code"><span class="d"># depuis borealis-ctl</span>
+<span class="p">$</span> ansible-playbook playbooks/01-baseline.yml   <span class="d"># socle + droits</span>
+<span class="p">$</span> ansible-playbook playbooks/02-ssh-ufw.yml    <span class="d"># SSH, UFW, fail2ban</span>
+<span class="p">$</span> ansible-playbook playbooks/04-docker.yml     <span class="d"># conteneur durci</span>
+<span class="p">$</span> ./tests/run-tests.sh                         <span class="d"># tests positifs et négatifs</span></div>
+      </div>
+    </section>
+
+    <section class="p-sec reveal">
+      <div><span class="mono num">04</span><h2>Feuille de route</h2></div>
       <div class="p-body">
         <ul class="checks">
           <li>Conception et architecture</li>
           <li>Administration : utilisateurs, droits, services</li>
           <li>Accès distant et durcissement SSH</li>
           <li>Journaux et scripts Bash</li>
-          <li class="wait">Ansible depuis SRV-BOREALIS-CTL</li>
-          <li class="wait">Services conteneurisés avec Docker sur SRV-BOREALIS-02</li>
-          <li class="wait">Tests fonctionnels et de sécurité, documentation finale</li>
+          <li class="wait">Ansible depuis BOREALIS-CTL · code prêt, déploiement en cours</li>
+          <li class="wait">Docker durci sur BOREALIS-SRV02 · code prêt</li>
+          <li class="wait">Tests de sécurité et audit Lynis · scripts prêts</li>
+          <li class="wait">Procédures rédigées · bilan avec les résultats mesurés à venir</li>
         </ul>
-        <ul class="tags" style="margin-top:24px"><li>Debian</li><li>Bash</li><li>OpenSSH</li><li>UFW</li><li>systemd</li><li>journald</li><li>cron</li><li>Ansible (à venir)</li><li>Docker (à venir)</li></ul>
+        <ul class="tags" style="margin-top:24px"><li>Debian</li><li>Bash</li><li>OpenSSH</li><li>UFW</li><li>systemd</li><li>journald</li><li>cron</li><li>Ansible</li><li>Docker</li><li>fail2ban</li><li>Lynis</li></ul>
       </div>
     </section>
 
